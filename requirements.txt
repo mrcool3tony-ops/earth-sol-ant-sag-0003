@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+opencv-contrib-python-headless
+numpy
+python-multipart

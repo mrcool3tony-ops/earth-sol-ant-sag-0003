@@ -1,0 +1,16 @@
+{
+  "name": "SANN - Sagansay Antipolo Neural Nexus",
+  "short_name": "SANN Nexus",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b12",
+  "theme_color": "#00ffaa",
+  "icons": [
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

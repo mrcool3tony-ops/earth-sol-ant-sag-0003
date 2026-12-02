@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANN | Antipolo Core Nexus</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <style>
+    body { background: #070b12; color: #00ffaa; font-family: monospace; margin: 0; padding: 20px; }
+    .hdr { border-bottom: 1px solid #00ffaa44; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 15px; }
+    .box { background: #0d1420; border: 1px solid #00ffaa55; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+    img { width: 100%; max-height: 360px; object-fit: contain; background: #000; border: 1px solid #00ffaa33; }
+    input, button { background: #070b12; color: #00ffaa; border: 1px solid #00ffaa; padding: 8px; border-radius: 4px; }
+    button { cursor: pointer; font-weight: bold; }
+    button:hover { background: #00ffaa; color: #070b12; }
+    .logs { height: 200px; overflow-y: auto; font-size: 13px; color: #a8ffdf; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div><h2 style="margin:0;">SANN // ANTIPOLO CORE NEXUS</h2><small>ID: EARTH-SOL-ANT-SAG-0003 | Neural Face Recognition</small></div>
+    <div>ONLINE</div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3 style="margin-top:0;">NEURAL FACE RECOGNITION SCANNER</h3>
+      <img id="prev" src="/static/icon-512.png" />
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="file" id="sFile" accept="image/*" style="flex:1;" />
+        <button onclick="scan()">SCAN FACE</button>
+      </div>
+      <div id="res" style="margin-top:8px; color:#fff;"></div>
+    </div>
+    <div>
+      <div class="box">
+        <h3 style="margin-top:0;">REGISTER IDENTITY</h3>
+        <input type="text" id="rName" placeholder="Antonio Sagansay" style="width:94%; margin-bottom:8px;" />
+        <div style="display:flex; gap:8px;">
+          <input type="file" id="rFile" accept="image/*" style="flex:1;" />
+          <button onclick="reg()">REGISTER</button>
+        </div>
+        <div id="kList" style="margin-top:8px; font-size:12px;">DB: None</div>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0;">TELEMETRY LOGS</h3>
+        <div class="logs" id="logs">Ready...</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function reg() {
+      const fd = new FormData();
+      fd.append('name', document.getElementById('rName').value);
+      fd.append('file', document.getElementById('rFile').files[0]);
+      const r = await (await fetch('/api/register_face', { method: 'POST', body: fd })).json();
+      alert('Registered: ' + r.registered);
+    }
+    async function scan() {
+      const fd = new FormData();
+      fd.append('file', document.getElementById('sFile').files[0]);
+      const r = await (await fetch('/api/scan_photo', { method: 'POST', body: fd })).json();
+      document.getElementById('prev').src = r.image;
+      document.getElementById('res').innerText = r.faces_count ? 'MATCH: ' + r.matches.join(' | ') : 'No face detected';
+    }
+    setInterval(async () => {
+      const d = await (await fetch('/api/logs')).json();
+      document.getElementById('logs').innerHTML = d.logs.map(x => `<div>> ${x}</div>`).join('') || '> Standby...';
+      document.getElementById('kList').innerText = 'DB: ' + (d.known_faces.join(', ') || 'None');
+    }, 1500);
+  </script>
+</body>
+</html>
